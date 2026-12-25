@@ -104,6 +104,7 @@ public final class PenguHazirlik {
         ilerleme(85, "Kaynak paketleri");
         kaynakPaketleri(ctx.getAssets(), new File(oyun, "resourcepacks"));
         optionsTxt(oyun, ayar);
+        performansAyarlari(ctx, oyun, ayar);
         logoPaketi(oyun);
         sesliSohbetAyari(oyun);
 
@@ -328,8 +329,6 @@ public final class PenguHazirlik {
         satirlar.put("lang", "tr_tr");
         satirlar.put("resourcePacks", paketler.toString().replace("\\/", "/"));
         // Performans: telefonlarda en cok FPS kazandiran ayarlar
-        satirlar.put("renderDistance", "6");
-        satirlar.put("simulationDistance", "5");
         satirlar.put("graphicsMode", "0");          // Hizli
         satirlar.put("ao", "false");                // Yumusak isik kapali
         satirlar.put("particles", "2");             // Az
@@ -339,7 +338,6 @@ public final class PenguHazirlik {
         satirlar.put("renderClouds", "\"false\"");
         satirlar.put("enableVsync", "false");
         satirlar.put("maxFps", "60");
-        satirlar.put("entityDistanceScaling", "0.75");
         satirlar.put("fullscreen", "false");
         satirlar.put("skipMultiplayerWarning", "true");
         satirlar.put("onboardAccessibility", "false");
@@ -350,6 +348,36 @@ public final class PenguHazirlik {
         for (Map.Entry<String, String> e : satirlar.entrySet()) icerik = satirAyarla(icerik, e.getKey(), e.getValue());
         Tools.write(dosya.getAbsolutePath(), icerik);
         ayar.edit().putBoolean("options_uygulandi", true).apply();
+    }
+
+    /**
+     * Cihaz seviyesine gore gorus mesafesi vb. Seviye degisince (ilk kurulum, guncelleme ya da
+     * Ayarlar'dan secim) bir kez uygulanir; oyuncunun sonradan yaptigi degisiklige dokunmaz.
+     */
+    private static void performansAyarlari(Context ctx, File oyun, SharedPreferences ayar) throws IOException {
+        int seviye = PenguCihaz.seviye(ctx);
+        String imza = PenguCihaz.mod() + ":" + seviye;
+        String eski = ayar.getString("performans_uygulandi", null);
+        if (imza.equals(eski)) return;
+
+        File dosya = new File(oyun, "options.txt");
+        String icerik = dosya.isFile() ? Tools.read(dosya) : "";
+        for (Map.Entry<String, String> e : PenguCihaz.goruntuAyarlari(seviye).entrySet()) {
+            // Guncellemeden gelen eski oyuncu: kendi secimi zaten daha dusukse yukseltme
+            if (eski == null && zatenDusuk(icerik, e.getKey(), e.getValue())) continue;
+            icerik = satirAyarla(icerik, e.getKey(), e.getValue());
+        }
+        Tools.write(dosya.getAbsolutePath(), icerik);
+        ayar.edit().putString("performans_uygulandi", imza).apply();
+    }
+
+    private static boolean zatenDusuk(String icerik, String anahtar, String yeni) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^" + anahtar + ":([0-9.]+)\\s*$").matcher(icerik);
+        try {
+            return m.find() && Double.parseDouble(m.group(1)) <= Double.parseDouble(yeni);
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     /**

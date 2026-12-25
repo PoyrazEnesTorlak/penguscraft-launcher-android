@@ -135,8 +135,9 @@ android {
     }
 
     androidResources {
+        // LWJGL 3.4.1 yalnizca MC 26+ icin; Pengu 1.21 kullaniyor (3.3.3).
         // Varsayilan desen + x86 LWJGL native klasorleri (abiFilters asset'lere uygulanmiyor)
-        ignoreAssetsPattern '!.svn:!.git:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*.scc:*~:<dir>x86:<dir>x86_64'
+        ignoreAssetsPattern '!.svn:!.git:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*.scc:*~:<dir>x86:<dir>x86_64:<dir>3.4.1:<dir>lwjgl-3.4.1-natives'
     }
 
     buildTypes {

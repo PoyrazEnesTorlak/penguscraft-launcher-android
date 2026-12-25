@@ -99,7 +99,10 @@ public class AsyncAssetManager {
                 // we repack them to a single file here
                 unpackLwjglNatives(ctx);
                 unpackComponent(ctx, "lwjgl3/3.3.3", false);
-                unpackComponent(ctx, "lwjgl3/3.4.1", false);
+                // Pengu: 3.4.1 yalnizca MC 26+ icin gerekli, APK'ya konmuyor. Eski surumlerin
+                // actigi kopyayi silip telefonda yer ac.
+                FileUtils.deleteQuietly(new File(Tools.DIR_GAME_HOME, "lwjgl3/3.4.1"));
+                FileUtils.deleteQuietly(new File(Tools.DIR_DATA, "lwjgl-3.4.1-natives"));
                 unpackComponent(ctx, "security", true);
                 unpackComponent(ctx, "arc_dns_injector", true);
                 unpackComponent(ctx, "MioLibPatcher", true);
@@ -117,7 +120,7 @@ public class AsyncAssetManager {
         String rootDir = Tools.DIR_DATA;
         String sArch = archAsStringAndroid(getDeviceArchitecture());
 
-        String[] lwjglVersions = {"3.3.3", "3.4.1"};
+        String[] lwjglVersions = {"3.3.3"};
         for (String lwjglVer : lwjglVersions) {
             File versionFile = new File(Tools.DIR_GAME_HOME + String.format("/lwjgl3/%s/version", lwjglVer));
             InputStream is = am.open("components/lwjgl3/" + lwjglVer + "/version");

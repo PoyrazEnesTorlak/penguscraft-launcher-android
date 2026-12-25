@@ -416,7 +416,17 @@ public final class Tools {
             localeString = R.string.memory_warning_msg;
         }
 
-        if(LauncherPreferences.PREF_RAM_ALLOCATION > freeDeviceMemory) {
+        boolean pengu = net.kdt.pojavlaunch.pengu.PenguHazirlik.pengusProfiliMi(minecraftProfile);
+        if(pengu && LauncherPreferences.PREF_RAM_ALLOCATION > freeDeviceMemory) {
+            // Pengu: uyari penceresiyle bekletmek yerine bellegi bos yere sigacak kadar kucult.
+            // 640 MB'in altinda 1.21 acilamiyor; Android arka plandakileri kapatip yer acar.
+            int taban = Math.min(640, LauncherPreferences.PREF_RAM_ALLOCATION);
+            int yeni = Math.max(freeDeviceMemory, taban);
+            // 32 bit: adres alani gercek sinir, ustune cikilirsa JVM hic baslamaz
+            if(freeAddressSpace != -1) yeni = Math.min(yeni, freeAddressSpace);
+            Logger.appendToLog("PengusCraft: RAM " + LauncherPreferences.PREF_RAM_ALLOCATION + " -> " + yeni + " MB (bos: " + freeDeviceMemory + ")");
+            LauncherPreferences.PREF_RAM_ALLOCATION = yeni;
+        } else if(LauncherPreferences.PREF_RAM_ALLOCATION > freeDeviceMemory) {
             int finalDeviceMemory = freeDeviceMemory;
             LifecycleAwareAlertDialog.DialogCreator dialogCreator = (dialog, builder) ->
                 builder.setMessage(activity.getString(localeString, finalDeviceMemory, LauncherPreferences.PREF_RAM_ALLOCATION))
@@ -543,6 +553,12 @@ public final class Tools {
         if (net.kdt.pojavlaunch.pengu.PenguHazirlik.pengusProfiliMi(minecraftProfile)) {
             javaArgList.add("-Dpenguscraft.server=" + net.kdt.pojavlaunch.pengu.PenguConfig.SUNUCU_ADRES);
             javaArgList.add("-Dminecraft.launcher.brand=PengusCraft");
+            String kullaniciArg = LauncherPreferences.PREF_CUSTOM_JAVA_ARGS + " " + minecraftProfile.javaArgs;
+            // Kucuk bellekte G1'in ek bellek ve islemci yuku kazandirdigindan fazla; oyuncu kendi
+            // GC'sini sectiyse karisma (iki GC birden verilirse JVM acilmaz)
+            if (LauncherPreferences.PREF_RAM_ALLOCATION <= 1024 && !kullaniciArg.matches("(?s).*-XX:[+]Use\\w+GC.*"))
+                javaArgList.add("-XX:+UseSerialGC");
+            javaArgList.add("-XX:-UsePerfData");
             javaArgList.add("-Dminecraft.launcher.version=" + BuildConfig.VERSION_NAME);
         }
         javaArgList.add(versionInfo.mainClass);

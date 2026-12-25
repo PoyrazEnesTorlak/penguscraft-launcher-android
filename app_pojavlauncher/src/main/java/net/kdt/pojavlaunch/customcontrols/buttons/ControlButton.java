@@ -8,7 +8,6 @@ import android.annotation.SuppressLint;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -39,6 +38,9 @@ public class ControlButton extends TextView implements ControlInterface {
 
     protected boolean mIsToggled = false;
     protected boolean mIsPointerOutOfBounds = false;
+
+    /* Pengu: passThru dugmesi basiliyken parmak kaydirilinca kamera doner */
+    private float mLookLastX, mLookLastY;
 
     public ControlButton(ControlLayout layout, ControlData properties) {
         super(layout.getContext());
@@ -116,10 +118,12 @@ public class ControlButton extends TextView implements ControlInterface {
     public boolean onTouchEvent(MotionEvent event) {
         switch (event.getActionMasked()){
             case MotionEvent.ACTION_MOVE:
-                //Send the event to be taken as a mouse action
+                // Pengu: kamera dogrudan burada cevriliyor. Oyun yuzeyine gonderilince ekrandaki
+                // diger parmagin takibi ve hareketleri (basili tutma) bozuluyordu.
                 if(getProperties().passThruEnabled && CallbackBridge.isGrabbing()){
-                    View gameSurface = getControlLayoutParent().getGameSurface();
-                    if(gameSurface != null) gameSurface.dispatchTouchEvent(event);
+                    turnCamera(event);
+                    // Tusu birakma/baska dugmeye kayma yok: parmak kalkana kadar basili kalir
+                    if(!getProperties().isSwipeable) break;
                 }
 
                 //If out of bounds
@@ -149,6 +153,8 @@ public class ControlButton extends TextView implements ControlInterface {
 
             case MotionEvent.ACTION_DOWN: // 0
             case MotionEvent.ACTION_POINTER_DOWN: // 5
+                mLookLastX = event.getRawX();
+                mLookLastY = event.getRawY();
                 if(!getProperties().isToggle){
                     sendKeyPresses(true);
                 }
@@ -157,10 +163,6 @@ public class ControlButton extends TextView implements ControlInterface {
             case MotionEvent.ACTION_UP: // 1
             case MotionEvent.ACTION_CANCEL: // 3
             case MotionEvent.ACTION_POINTER_UP: // 6
-                if(getProperties().passThruEnabled){
-                    View gameSurface = getControlLayoutParent().getGameSurface();
-                    if(gameSurface != null) gameSurface.dispatchTouchEvent(event);
-                }
                 if(mIsPointerOutOfBounds) getControlLayoutParent().onTouch(this, event);
                 mIsPointerOutOfBounds = false;
 
@@ -177,6 +179,20 @@ public class ControlButton extends TextView implements ControlInterface {
     }
 
 
+
+    private void turnCamera(MotionEvent event) {
+        // InGameEventProcessor ile ayni hassasiyet (MinecraftGLSurface.mSensitivityFactor)
+        float sensitivity = 1.4f * 1080f / Tools.currentDisplayMetrics.heightPixels;
+        float deltaX = (event.getRawX() - mLookLastX) * sensitivity;
+        float deltaY = (event.getRawY() - mLookLastY) * sensitivity;
+        mLookLastX = event.getRawX();
+        mLookLastY = event.getRawY();
+        CallbackBridge.mouseX += deltaX;
+        CallbackBridge.mouseY += deltaY;
+        CallbackBridge.deltaX = deltaX;
+        CallbackBridge.deltaY = deltaY;
+        CallbackBridge.sendCursorPos(CallbackBridge.mouseX, CallbackBridge.mouseY);
+    }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean triggerToggle(){
@@ -197,7 +213,6 @@ public class ControlButton extends TextView implements ControlInterface {
                 sendKeyPress(keycode, EfficientAndroidLWJGLKeycode.getLwjglChar(keycode), CallbackBridge.getCurrentMods(), isDown);
                 CallbackBridge.setModifiers(keycode, isDown);
             }else{
-                Log.i("punjabilauncher", "sendSpecialKey("+keycode+","+isDown+")");
                 sendSpecialKey(keycode, isDown);
             }
         }

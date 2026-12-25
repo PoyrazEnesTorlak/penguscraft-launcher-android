@@ -41,7 +41,7 @@ public final class PenguConfig {
      */
     public static final class Mod {
         public final String id, ad, anahtar;
-        /** Simdilik hep "zorunlu" */
+        /** "zorunlu" ya da "fps" */
         public final String tur;
         Mod(String id, String ad, String anahtar, String tur) {
             this.id = id; this.ad = ad; this.anahtar = anahtar; this.tur = tur;
@@ -52,6 +52,8 @@ public final class PenguConfig {
             // Zorunlu (PC ile ayni)
             new Mod("P7dR8mSH", "Fabric API", "fabric-api", "zorunlu"),
             new Mod("9eGKb6K1", "Simple Voice Chat", "voicechat", "zorunlu"),
+            // Bellek tasarrufu; goruntuye dokunmaz (OpenGL kullanmaz)
+            new Mod("uXXizFIs", "FerriteCore", "ferritecore", "fps"),
     };
 
     /**
@@ -59,7 +61,7 @@ public final class PenguConfig {
      * cikardiklari icin kaldirildi; her OYNA'da oyuncunun mods klasorunden silinir.
      */
     public static final String[] KALDIRILAN_MODLAR = {
-            "sodium", "ferritecore", "modernfix", "lithium", "immediatelyfast",
+            "sodium", "modernfix", "lithium", "immediatelyfast",
             "entityculling", "dynamic-fps", "touchcontroller"
     };
 

@@ -24,10 +24,11 @@
 
   /* ---- animasyonlu arka plan ---- */
   .aurora { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
-  .blob { position:absolute; border-radius:50%; filter:blur(70px); opacity:.30; }
-  .b1 { width:380px; height:380px; background:#2f7fd0; top:-140px; left:-120px; animation:d1 26s ease-in-out infinite; }
-  .b2 { width:340px; height:340px; background:#5cc23f; bottom:-150px; right:-110px; animation:d2 32s ease-in-out infinite; }
-  .b3 { width:260px; height:260px; background:#4fa8e8; top:40%; right:10%; opacity:.16; animation:d3 38s ease-in-out infinite; }
+  /* blur filtresi yerine gecisli renk: ayni gorunum, GPU'ya yuku yok denecek kadar az */
+  .blob { position:absolute; border-radius:50%; opacity:.30; }
+  .b1 { width:520px; height:520px; background:radial-gradient(circle, #2f7fd0 25%, transparent 70%); top:-210px; left:-190px; animation:d1 26s ease-in-out infinite; }
+  .b2 { width:480px; height:480px; background:radial-gradient(circle, #5cc23f 25%, transparent 70%); bottom:-220px; right:-180px; animation:d2 32s ease-in-out infinite; }
+  .b3 { width:400px; height:400px; background:radial-gradient(circle, #4fa8e8 25%, transparent 70%); top:40%; right:10%; opacity:.16; animation:d3 38s ease-in-out infinite; }
   @keyframes d1 { 50% { transform:translate(70px,50px) scale(1.12); } }
   @keyframes d2 { 50% { transform:translate(-60px,-40px) scale(1.08); } }
   @keyframes d3 { 50% { transform:translate(-50px,60px); } }
@@ -197,6 +198,14 @@
   #bildirim.goster { transform:none; opacity:1; }
   #bildirim.hata { border-color:rgba(239,68,68,.5); }
   #bildirim.tamam { border-color:rgba(92,194,63,.5); }
+
+  /* zayif telefon: surekli animasyon, bulaniklik ve golge yok */
+  .hafif .blob, .hafif .giris-logo, .hafif .durum-hap i { animation:none !important; }
+  .hafif .gorunum, .hafif .giris-kart, .hafif .ortu, .hafif .alt-pencere { animation:none; }
+  .hafif * { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important; }
+  .hafif .oyuncu img, .hafif .skin-kart img.govde { filter:none; }
+  .hafif .kart { background:#111722; }
+  .hafif .ust, .hafif nav.alt { background:#0b0f16; }
 </style>
 </head>
 <body>
@@ -309,7 +318,15 @@
         <div class="satir" style="display:block">
           <div class="bilgi"><b>Bellek (RAM): <span class="mono" id="ramDeger" style="display:inline;color:var(--txt)"></span></b>
             <span id="ramIpucu"></span></div>
-          <input type="range" id="aRam" step="256">
+          <input type="range" id="aRam" step="64">
+        </div>
+        <div class="satir" style="display:block">
+          <div class="bilgi"><b>Oyun modu</b><span id="perfIpucu"></span></div>
+          <div class="secim" style="margin:10px 0 0">
+            <input type="radio" name="perf" id="pOto" value="oto"><label for="pOto" style="text-align:center">Otomatik</label>
+            <input type="radio" name="perf" id="pHizli" value="hizli"><label for="pHizli" style="text-align:center">En hızlı</label>
+            <input type="radio" name="perf" id="pKaliteli" value="kaliteli"><label for="pKaliteli" style="text-align:center">Kaliteli</label>
+          </div>
         </div>
       </div>
 
@@ -402,6 +419,7 @@
   /* ---------- durum ---------- */
   function yukle() {
     try { D = JSON.parse(A.durum()); } catch { D = {}; }
+    document.body.classList.toggle('hafif', !!D.hafif);
     const girisli = !!D.secili && !hesapEklemeModu;
     $('giris').classList.toggle('gizli', girisli);
     $('uygulama').classList.toggle('gizli', !girisli);
@@ -419,6 +437,7 @@
     $('aRam').min = 512; $('aRam').max = ramMax;
     $('aRam').value = Math.min(D.ram || 1536, ramMax);
     ramGoster();
+    perfGoster();
     $('sifreDurum').textContent = D.authme
       ? 'Şifren kayıtlı. Oyuna girince otomatik /login yapılır.'
       : 'Şifre kayıtlı değil, oyunda /login yazman gerekir.';
@@ -608,8 +627,15 @@
   function ramGoster() {
     const v = +$('aRam').value;
     $('ramDeger').textContent = (v / 1024).toFixed(v % 1024 ? 2 : 0) + ' GB';
-    $('ramIpucu').textContent = 'Cihazda ' + (D.ramMax / 1024).toFixed(1) + ' GB var. 1.5-2 GB çoğu telefon için ideal; fazlası takılmaya yol açabilir.';
+    $('ramIpucu').textContent = 'Cihazda ' + (D.ramMax / 1024).toFixed(1) + ' GB var. ' + (D.ramMax < 4200 ? 'Bu telefonda otomatik değeri değiştirme; fazlası oyunu kapatır.' : '1.5-2 GB çoğu telefon için ideal; fazlası takılmaya yol açabilir.');
   }
+  function perfGoster() {
+    const m = D.performans || 'oto';
+    document.querySelectorAll('input[name=perf]').forEach((i) => i.checked = i.value === m);
+    $('perfIpucu').textContent = { oto: 'Telefonuna göre ayarlanır.', hizli: 'En yüksek FPS, daha bulanık görüntü.',
+      kaliteli: 'Daha net görüntü; zayıf telefonda kasar.' }[m];
+  }
+  document.querySelectorAll('input[name=perf]').forEach((i) => i.onchange = () => { A.ayar('performans', i.value); yukle(); });
   $('aRam').oninput = ramGoster;
   $('aRam').onchange = () => A.ayar('ram', $('aRam').value);
 

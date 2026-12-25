@@ -35,6 +35,7 @@ import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.pengu.ArkadaslarActivity;
 import net.kdt.pojavlaunch.pengu.PenguAyarlar;
+import net.kdt.pojavlaunch.pengu.PenguCihaz;
 import net.kdt.pojavlaunch.pengu.PenguConfig;
 import net.kdt.pojavlaunch.pengu.PenguHazirlik;
 import net.kdt.pojavlaunch.pengu.PenguSkin;
@@ -305,6 +306,8 @@ public class MainMenuFragment extends Fragment {
                 o.put("authme", PenguAyarlar.authmeVar(ctx));
                 o.put("ram", LauncherPreferences.DEFAULT_PREF.getInt("allocation", LauncherPreferences.PREF_RAM_ALLOCATION));
                 o.put("ramMax", Tools.getTotalDeviceMemory(ctx));
+                o.put("performans", PenguCihaz.mod());
+                o.put("hafif", PenguCihaz.seviye(ctx) < PenguCihaz.NORMAL);
                 o.put("calisiyor", ProgressLayout.hasProcesses());
                 return o.toString();
             } catch (Exception e) {
@@ -441,6 +444,12 @@ public class MainMenuFragment extends Fragment {
                     int mb = Integer.parseInt(deger);
                     LauncherPreferences.DEFAULT_PREF.edit().putInt("allocation", mb).apply();
                     LauncherPreferences.PREF_RAM_ALLOCATION = mb;
+                    break;
+                case "performans":
+                    // Oyun ayri surecte: commit sart. Elle secilmis cozunurluk silinir ki seviye gecerli olsun
+                    LauncherPreferences.DEFAULT_PREF.edit().putString(PenguCihaz.PREF_MOD, deger)
+                            .remove("resolutionRatio").remove("alternate_surface").commit();
+                    LauncherPreferences.loadPreferences(ctx);
                     break;
             }
         }

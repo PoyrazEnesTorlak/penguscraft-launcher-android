@@ -47,7 +47,7 @@ foreach ($cift in @(@("assets\mods", "mods", "*.jar"), @("assets\packs", "packs"
 $hazir = Join-Path $Assets "mods-hazir"
 New-Item -ItemType Directory -Force $hazir | Out-Null
 Get-ChildItem $hazir -Filter *.jar | Remove-Item -Force
-$modlar = @("P7dR8mSH", "9eGKb6K1")  # Fabric API, Simple Voice Chat
+$modlar = @("P7dR8mSH", "9eGKb6K1", "uXXizFIs")  # Fabric API, Simple Voice Chat, FerriteCore
 $sorgu = "game_versions=" + [uri]::EscapeDataString('["1.21"]') + "&loaders=" + [uri]::EscapeDataString('["fabric"]')
 $ua = @{ "User-Agent" = "penguscraft-launcher-android/1.0 (oyna.penguscraft.com)" }
 foreach ($id in $modlar) {
@@ -80,10 +80,13 @@ $yeni = $icerik | ForEach-Object {
 Write-Host "Surum: $Surum (versionCode $kod)"
 
 # 3) Derle
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
+# JDK guncellenince klasor adi degisiyor; calisan en yeni JDK 21'i bul
+$jdk = Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory -Filter "jdk-21*" | Where-Object { Test-Path "$($_.FullName)\bin\java.exe" } | Sort-Object LastWriteTime | Select-Object -Last 1
+if (-not $jdk) { throw "JDK 21 bulunamadi (C:\Program Files\Eclipse Adoptium)" }
+$env:JAVA_HOME = $jdk.FullName
 # Gradle uyarilari stderr'e yaziyor; PowerShell 5.1 bunlari hata sanmasin
 $ErrorActionPreference = "Continue"
-& (Join-Path $Kok "gradlew.bat") -p $Kok :app_pojavlauncher:assembleRelease
+& (Join-Path $Kok "gradlew.bat") -p $Kok --parallel --build-cache :app_pojavlauncher:assembleRelease
 $ErrorActionPreference = "Stop"
 if ($LASTEXITCODE -ne 0) { throw "Derleme basarisiz (surum dosyasi $Surum olarak kaldi, tekrar calistirabilirsin)" }
 

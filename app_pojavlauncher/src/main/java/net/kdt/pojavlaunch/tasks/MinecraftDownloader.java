@@ -21,6 +21,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.mirrors.DownloadMirror;
 import net.kdt.pojavlaunch.mirrors.MirrorTamperedException;
+import net.kdt.pojavlaunch.pengu.PenguCihaz;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.utils.FileUtils;
@@ -57,7 +58,8 @@ public class MinecraftDownloader {
     private long mTotalSize;
     private File mSourceJarFile; // The source client JAR picked during the inheritance process
     private File mTargetJarFile; // The destination client JAR to which the source will be copied to.
-    private boolean mUseFileCounter; // Whether a file counter or a size counter should be used for progress
+    private boolean mUseFileCounter;
+    private boolean mMuzikAtla; // Whether a file counter or a size counter should be used for progress
 
     private static final ThreadLocal<byte[]> sThreadLocalDownloadBuffer = new ThreadLocal<>();
 
@@ -141,13 +143,14 @@ public class MinecraftDownloader {
         mInternetUsageCounter = new AtomicLong(0);
         mDownloaderThreadException = new AtomicReference<>(null);
         mUseFileCounter = false;
+        mMuzikAtla = activity != null && PenguCihaz.seviye(activity) < PenguCihaz.NORMAL;
 
         downloadAndProcessMetadata(activity, verInfo, versionName);
 
         ArrayBlockingQueue<Runnable> taskQueue =
                 new ArrayBlockingQueue<>(mScheduledDownloadTasks.size(), false);
         ThreadPoolExecutor downloaderPool =
-                new ThreadPoolExecutor(4, 4, 500, TimeUnit.MILLISECONDS, taskQueue);
+                new ThreadPoolExecutor(8, 8, 500, TimeUnit.MILLISECONDS, taskQueue);
 
         // I have tried pre-filling the queue directly instead of doing this, but it didn't work.
         // What a shame.
@@ -404,6 +407,9 @@ public class MinecraftDownloader {
         for(String asset : assetNames) {
             JAssetInfo assetInfo = assetObjects.get(asset);
             if(assetInfo == null) continue;
+            // Pengu: 829 MB'lik dosyalarin 545 MB'i arka plan muzigi. Zayif telefonda indirme;
+            // oyun dosyayi bulamazsa muzigi calmadan devam ediyor. (Plaklar iniyor, sunucu kullaniyor.)
+            if(mMuzikAtla && asset.startsWith("minecraft/sounds/music/")) continue;
             File targetFile;
             String hashedPath = assetInfo.hash.substring(0, 2) + File.separator + assetInfo.hash;
             String basePath = assets.mapToResources ? Tools.OBSOLETE_RESOURCES_PATH : Tools.ASSETS_PATH;
@@ -570,6 +576,13 @@ public class MinecraftDownloader {
         }
         
         private void verifyFileSha1() throws Exception {
+            // Pengu: ses/dil dosyalari inerken SHA-1 ile dogrulaniyor. Her OYNA'da yuzlerce MB'i bastan
+            // okumak yavas depolamada cok bekletiyordu; yarim kalan dosyayi boyutu ele verir.
+            if(mDownloadClass == DownloadMirror.DOWNLOAD_CLASS_ASSETS && mDownloadSize > 0
+                    && mTargetPath.isFile() && mTargetPath.length() == mDownloadSize) {
+                finishWithoutDownloading();
+                return;
+            }
             if(mTargetPath.isFile() && mTargetPath.canRead() && Tools.compareSHA1(mTargetPath, mTargetSha1)) {
                 finishWithoutDownloading();
             } else {

@@ -20,13 +20,23 @@ Oyuncunun oyun klasörü: `Android/data/xyz.penguscraft.launcher/files/penguscra
 
 ## Modlar ve kontroller
 
-Oyuncuya yalnızca **Fabric API** ve **Simple Voice Chat** (+ serverlock modu) kurulur. Eski sürümlerin
-kurduğu FPS paketi (Sodium vb.) ve TouchController `PenguConfig.KALDIRILAN_MODLAR` ile her OYNA'da silinir.
-Renderer MobileGlues (OpenGL → GLES). İlk kurulumda options.txt telefona göre ayarlanır:
-görüş mesafesi 6, hızlı grafik, az parçacık, gölge/bulut/yumuşak ışık kapalı, 60 FPS sınırı.
+Oyuncuya **Fabric API**, **Simple Voice Chat**, **FerriteCore** (bellek tasarrufu, görüntüye dokunmaz) ve
+serverlock modu kurulur. Eski FPS paketi (Sodium vb.) ve TouchController `PenguConfig.KALDIRILAN_MODLAR` ile silinir.
+Renderer MobileGlues (OpenGL → GLES).
+
+`pengu/PenguCihaz.java` telefonu üç seviyeye ayırır (Ayarlar > Oyun modu ile elle de seçilir):
+
+| Seviye | Telefon | Çözünürlük (kısa kenar) | Görüş mesafesi |
+|---|---|---|---|
+| ÇOK_HAFİF | 2-3 GB RAM ya da 32 bit | 480 | 3 |
+| HAFİF | 4 GB RAM ya da 4 çekirdek | 540 | 4 |
+| NORMAL | diğerleri | 720 / 1080 | 6 |
+
+ÇOK_HAFİF ve HAFİF seviyede 545 MB'lık arka plan müziği indirilmez (`MinecraftDownloader`).
+1 GB ve altı bellekte SerialGC kullanılır; boş RAM yetmezse bellek uyarı sormadan küçültülür (`Tools.launchMinecraft`).
 
 Oyun içi dokunmatik düzen `assets/pengu/kontroller/pengu-dokunmatik.json`: solda yürüme joystick'i,
-sağda Zıpla/Eğil/Koş/Çanta/At/Sol el, üstte Sohbet/Klavye/Kamera ve Oyuncular/Duraklat.
+sağda Sol Tık/Sağ Tık (basılıyken kaydırınca kamera döner) ve Zıpla/Eğil/Koş/Çanta/At/Sol el/Mikrofon, üstte Sohbet/Klavye/Kamera ve Oyuncular/Duraklat.
 Üst ortadaki yeşil sekme Pengu oyun menüsünü açar (`activity_basemain.xml`, `PenguMenuAdapter`).
 
 ## Güncelleme yayınlama
