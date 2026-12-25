@@ -22,6 +22,8 @@ import java.io.IOException;
 
 public class CustomControlsActivity extends BaseActivity implements EditorExitable {
 	private DrawerLayout mDrawerLayout;
+	/** Acilacak duzenin tam yolu; verilmezse varsayilan duzen acilir. */
+	public static final String EXTRA_LAYOUT = "layout";
 	private ListView mDrawerNavigationView;
 	private ControlLayout mControlLayout;
 
@@ -70,7 +72,8 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 		});
 		mControlLayout.setModifiable(true);
 		try {
-			mControlLayout.loadLayout(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
+			String layout = getIntent().getStringExtra(EXTRA_LAYOUT);
+			mControlLayout.loadLayout(layout != null ? layout : LauncherPreferences.PREF_DEFAULTCTRL_PATH);
 		}catch (IOException e) {
 			Tools.showError(this, e);
 		}

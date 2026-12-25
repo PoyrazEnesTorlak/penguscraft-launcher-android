@@ -50,6 +50,7 @@ public final class PenguCihaz {
 
     /** Oyunun cizilecegi kisa kenar (piksel). Ekran kucultulmus goruntuyu buyutup gosterir. */
     public static int hedefKenar(int seviye) {
+        if ("hizli".equals(mod())) return 400;
         switch (seviye) {
             case COK_HAFIF: return 480;
             case HAFIF: return 540;
@@ -60,7 +61,7 @@ public final class PenguCihaz {
     /** options.txt'de seviyeye gore degisen ayarlar. */
     static Map<String, String> goruntuAyarlari(int seviye) {
         Map<String, String> m = new LinkedHashMap<>();
-        m.put("renderDistance", seviye == COK_HAFIF ? "3" : seviye == HAFIF ? "4" : "6");
+        m.put("renderDistance", "hizli".equals(mod()) ? "2" : seviye == COK_HAFIF ? "3" : seviye == HAFIF ? "4" : "6");
         m.put("simulationDistance", "5"); // oyunun izin verdigi en dusuk deger
         m.put("entityDistanceScaling", seviye == NORMAL ? "0.75" : "0.5");
         return m;

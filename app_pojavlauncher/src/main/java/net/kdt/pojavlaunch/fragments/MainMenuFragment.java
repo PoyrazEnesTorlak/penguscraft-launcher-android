@@ -97,9 +97,9 @@ public class MainMenuFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         mWebView = view.findViewById(R.id.pengu_web);
-        requireActivity().getWindow().setStatusBarColor(0xFF0B0F16);
-        requireActivity().getWindow().setNavigationBarColor(0xFF0B0F16);
-        mWebView.setBackgroundColor(0xFF0B0F16);
+        requireActivity().getWindow().setStatusBarColor(0xFF0B0D0C);
+        requireActivity().getWindow().setNavigationBarColor(0xFF0B0D0C);
+        mWebView.setBackgroundColor(0xFF111413);
         WebSettings ws = mWebView.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
@@ -308,6 +308,7 @@ public class MainMenuFragment extends Fragment {
                 o.put("ramMax", Tools.getTotalDeviceMemory(ctx));
                 o.put("performans", PenguCihaz.mod());
                 o.put("hafif", PenguCihaz.seviye(ctx) < PenguCihaz.NORMAL);
+                o.put("kaldirilan", new JSONArray(PenguConfig.KALDIRILAN_MODLAR));
                 o.put("calisiyor", ProgressLayout.hasProcesses());
                 return o.toString();
             } catch (Exception e) {
@@ -460,7 +461,11 @@ public class MainMenuFragment extends Fragment {
                 if (!isAdded()) return;
                 switch (ne) {
                     case "arkadaslar": startActivity(new Intent(requireContext(), ArkadaslarActivity.class)); break;
-                    case "kontroller": startActivity(new Intent(requireContext(), CustomControlsActivity.class)); break;
+                    case "kontroller": 
+                        PenguHazirlik.kontrolDuzenleri(requireContext());
+                        startActivity(new Intent(requireContext(), CustomControlsActivity.class)
+                                .putExtra(CustomControlsActivity.EXTRA_LAYOUT, Tools.CTRLMAP_PATH + "/" + PenguConfig.KONTROL));
+                        break;
                     case "gelismis": Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null); break;
                     case "site": Tools.openURL(requireActivity(), PenguConfig.SITE); break;
                     case "klasor": Tools.openPath(requireContext(), PenguHazirlik.oyunKlasoru(), false); break;

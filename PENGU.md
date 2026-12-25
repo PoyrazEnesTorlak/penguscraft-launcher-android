@@ -39,6 +39,9 @@ Oyun içi dokunmatik düzen `assets/pengu/kontroller/pengu-dokunmatik.json`: sol
 sağda Sol Tık/Sağ Tık (basılıyken kaydırınca kamera döner) ve Zıpla/Eğil/Koş/Çanta/At/Sol el/Mikrofon, üstte Sohbet/Klavye/Kamera ve Oyuncular/Duraklat.
 Üst ortadaki yeşil sekme Pengu oyun menüsünü açar (`activity_basemain.xml`, `PenguMenuAdapter`).
 
+Launcher ekranı yatay açılır ve PC launcher'ın düzenindedir (`assets/pengu/ana.html`, görseller `assets/pengu/arayuz`).
+Dokunmatik düzen sadece APK'daki dosya değişince yeniden kopyalanır; oyuncunun düzenlemesi korunur.
+
 ## Güncelleme yayınlama
 
 ```powershell

@@ -116,13 +116,23 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
 
     @Override
     public void onUpdateTaskCount(int tc) {
+        mTaskCount = tc;
         post(()->{
-            if(tc > 0) {
+            if(tc > 0 && !mHidden) {
                 mTaskNumberDisplayer.setText(getContext().getString(R.string.progresslayout_tasks_in_progress, tc));
                 setVisibility(VISIBLE);
             }else
                 setVisibility(GONE);
         });
+    }
+
+    private volatile int mTaskCount;
+    private boolean mHidden;
+
+    /** Ana ekran ilerlemeyi kendi gosteriyor; orada bu serit gizli kalir. */
+    public void setHidden(boolean hidden) {
+        mHidden = hidden;
+        onUpdateTaskCount(mTaskCount);
     }
 
     class LayoutProgressListener implements ProgressListener {

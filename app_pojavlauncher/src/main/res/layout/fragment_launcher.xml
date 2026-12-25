@@ -5,7 +5,7 @@
 	android:id="@+id/fragment_menu_main"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	android:background="#0B0F16">
+	android:background="#111413">
 	<WebView
 		android:id="@+id/pengu_web"
 		android:layout_width="match_parent"

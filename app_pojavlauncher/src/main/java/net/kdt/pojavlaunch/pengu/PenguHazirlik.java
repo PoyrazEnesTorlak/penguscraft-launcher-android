@@ -93,7 +93,7 @@ public final class PenguHazirlik {
 
         ilerleme(5, "Fabric");
         String surumId = fabricKur();
-        kontrolDuzenleri(ctx.getAssets());
+        kontrolDuzenleri(ctx);
         profilKur(ctx, surumId);
 
         ilerleme(15, "Modlar");
@@ -186,8 +186,12 @@ public final class PenguHazirlik {
         for (String ad : guncelAdlar) assetKopyala(am, "pengu/mods/" + ad, new File(mods, ad));
     }
 
-    /** Turkce dokunmatik duzenleri (her surumde guncel olsun diye her seferinde) controlmap'e kopyalar. */
-    private static void kontrolDuzenleri(AssetManager am) {
+    /**
+     * Dokunmatik duzenimizi controlmap'e kopyalar. Sadece dosya yoksa ya da APK'daki duzen degistiyse:
+     * oyuncunun "Tuslari duzenle" ile yaptigi degisiklik kalir.
+     */
+    public static void kontrolDuzenleri(Context ctx) {
+        AssetManager am = ctx.getAssets();
         File hedef = new File(Tools.CTRLMAP_PATH);
         //noinspection ResultOfMethodCallIgnored
         hedef.mkdirs();
@@ -195,10 +199,19 @@ public final class PenguHazirlik {
         //noinspection ResultOfMethodCallIgnored
         new File(hedef, "pengu-klasik.json").delete();
         File f = new File(hedef, PenguConfig.KONTROL);
-        //noinspection ResultOfMethodCallIgnored
-        f.delete();
+        SharedPreferences ayar = PenguAyarlar.prefs(ctx);
         try {
+            java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+            try (InputStream is = am.open("pengu/kontroller/" + PenguConfig.KONTROL)) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = is.read(buf)) != -1) crc.update(buf, 0, n);
+            }
+            if (f.isFile() && f.length() > 0 && ayar.getLong("kontrol_duzeni", -1) == crc.getValue()) return;
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
             assetKopyala(am, "pengu/kontroller/" + PenguConfig.KONTROL, f);
+            ayar.edit().putLong("kontrol_duzeni", crc.getValue()).apply();
         } catch (IOException e) {
             Log.w(TAG, "Kontrol duzeni kopyalanamadi", e);
         }
